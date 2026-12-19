@@ -1,15 +1,14 @@
 # fastc-core-base64
 
-Base64 encoding / decoding for [fastC](https://github.com/Skelf-Research/fastc).
+> **Not implemented yet.** Planned for a 1.x release; track [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65) and [fastc-core-base64#2](https://github.com/fastc-lang/fastc-core-base64/issues/2). There is no `base64` module in the fastC compiler or its prelude, and this repository contains no code (`src/lib.fc` is comments only, and so is the `v0.1.0` release). The API below is a design plan, not a shipped surface.
+>
+> *Correction (2026-12-19): earlier versions of this README said the implementation shipped in the fastC v1.0 prelude. It did not.*
 
-Part of the fastc-core launch set. **The implementation currently ships
-inside the fastC compiler's built-in prelude** — every fastC v1.0
-program already gets `use base64::*` for free. This repository is the
-public home for the module's API and will become installable via
-`fastc add github.com/Skelf-Research/fastc-core-base64` once stage 1.7's
-vendor-consumption flow completes the loop.
+Base64 encoding / decoding for [fastC](https://github.com/fastc-lang/fastC).
 
-## Surface
+## Planned API
+
+Design intent only. None of these functions exist yet, and the signatures may change before they ship.
 
 ```fc
 use base64::encode;       // (bytes: slice(u8)) -> Str
@@ -30,7 +29,9 @@ encode_url / decode_url  §5 URL-safe alphabet (A-Za-z0-9-_), no padding
 outside the chosen alphabet, malformed padding (for the standard form),
 or truncated quanta.
 
-## Example
+## Planned usage
+
+Illustrative only: this does not compile today.
 
 ```fc
 use base64::encode;
@@ -54,7 +55,7 @@ fn main() -> i32 {
 }
 ```
 
-## Capability policy
+## Capability policy (planned)
 
 Pure data transform — no `Cap*` token required. `encode`, `decode`,
 `encode_url`, and `decode_url` touch no syscalls, no clock, no
@@ -63,10 +64,7 @@ is the entire side effect.
 
 ## Status
 
-`v0.1.0 — preview.` API is final; the package becomes a true
-installable via `fastc add` once the consumption flow ships. Until
-then, the same API is available in every fastC v1.0 program via
-the built-in prelude.
+**Not implemented.** The `v0.1.0` tag and release contain no code. Planned for a 1.x release; track [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65) and [fastc-core-base64#2](https://github.com/fastc-lang/fastc-core-base64/issues/2).
 
 ## License
 
