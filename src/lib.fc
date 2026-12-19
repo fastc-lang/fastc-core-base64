@@ -1,9 +1,8 @@
 // fastc-core-base64 — RFC 4648 base64 encoding / decoding for fastC.
 //
-// This is the public source of `mod base64`. v1.0 ships the same
-// surface in the fastC compiler's built-in prelude, so until the
-// `fastc add` flow lands (stage 1.7's vendor-package consumption
-// path) this file is documentation + a stable home for the API.
+// STATUS: NOT IMPLEMENTED. There is no `mod base64` anywhere in fastC yet,
+// in this file or in the compiler prelude. The surface below is a design plan.
+// Planned for a 1.x release; track fastc-lang/fastC#65.
 //
 // Surface:
 //
@@ -38,11 +37,7 @@
 // this is part of what makes base64 useful for content-addressed
 // storage and reproducible artifacts.
 
-// The implementation currently lives in the fastC prelude
-// (crates/fastc/src/prelude.rs `mod base64 { ... }`). Pulling it
-// inline here is a packaging task scheduled for the post-cutover
-// sprint, alongside the `fastc add` vendor-consumption flow. The
-// public API is final — only *where the bytes live* changes when
-// this repo becomes installable.
+// Nothing is implemented yet: not here, and not in the compiler prelude.
+// The surface above is the plan and may change before it ships.
 //
 // Until then this file is API-documentation only.
