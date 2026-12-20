@@ -1,0 +1,30 @@
+// fastc-core-base64 smoke test. Prints ZmFzdEMgdjEuMA== and exits 0.
+
+mod fastc_core_base64;
+
+use fastc_core_base64::encode;
+use fastc_core_base64::decode;
+use fastc_core_base64::hex_encode;
+use fastc_core_base64::base32_encode;
+
+fn main() -> i32 {
+    let text: Str = str::from_cstr(cstr("fastC v1.0"));
+    let s: Str = encode(addr(text.data));
+    str::write_line(addr(s));
+    let ok_b64: bool = false;
+    let ok_hex: bool = false;
+    if let back = unwrap_checked(decode(addr(s))) {
+        let decoded: Str = Str { data: back };
+        ok_b64 = str::eq(addr(decoded), addr(text));
+        let h: Str = hex_encode(addr(text.data));
+        let want_h: Str = str::from_cstr(cstr("66617374432076312e30"));
+        ok_hex = str::eq(addr(h), addr(want_h));
+    }
+    let f: Str = str::from_cstr(cstr("foobar"));
+    let b32: Str = base32_encode(addr(f.data));
+    let want_32: Str = str::from_cstr(cstr("MZXW6YTBOI======"));
+    if (ok_b64 && (ok_hex && str::eq(addr(b32), addr(want_32)))) {
+        return 0;
+    }
+    return 1;
+}

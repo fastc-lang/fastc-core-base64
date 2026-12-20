@@ -1,43 +1,82 @@
-// fastc-core-base64 — RFC 4648 base64 encoding / decoding for fastC.
+// fastc-core-base64: RFC 4648 codecs: base64, base32 and hex.
 //
-// STATUS: NOT IMPLEMENTED. There is no `mod base64` anywhere in fastC yet,
-// in this file or in the compiler prelude. The surface below is a design plan.
-// Planned for a 1.x release; track fastc-lang/fastC#65.
+// STATUS: a facade over the compiler prelude. The implementation is
+// `mod base64`, `mod base32`, `mod hex` in the fastC compiler's built-in prelude, which every fastC
+// program can already use as `use base64::...;` / `use base32::...;` / `use hex::...;` with no dependency.
+// This package exposes that surface under its own module name so it
+// can be added with `fastc add`, pinned by commit and sha256, and
+// checked in CI against each fastC release. Moving the implementation
+// into this repository is tracked in fastc-lang/fastC#65.
 //
-// Surface:
+//   fastc add https://github.com/fastc-lang/fastc-core-base64 --name fastc_core_base64
 //
-//   use base64::encode;       // (bytes: slice(u8)) -> Str
-//   use base64::decode;       // (s: Str) -> opt(Vec[u8])
-//   use base64::encode_url;   // (bytes: slice(u8)) -> Str
-//   use base64::decode_url;   // (s: Str) -> opt(Vec[u8])
-//
-// Alphabets and padding (RFC 4648):
-//
-//   encode / decode          §4 standard alphabet (A-Za-z0-9+/),
-//                            '=' padding on output, strict padding
-//                            required on input.
-//   encode_url / decode_url  §5 URL-safe alphabet (A-Za-z0-9-_),
-//                            no padding on output, no padding
-//                            accepted on input.
-//
-// `decode` and `decode_url` return `None` on any of:
-//   - characters outside the selected alphabet,
-//   - malformed padding (standard form: must be 0, 1, or 2 '='),
-//   - truncated final quantum (length not a multiple of 4 for
-//     the standard form; not a valid url-safe length for the
-//     url-safe form).
-//
-// Capability policy: pure data transform. No `Cap*` token is
-// required, accepted, or threaded through. The functions touch
-// no syscalls, no clock, no filesystem, no network. The only
-// observable effect is the returned `Str` / `Vec[u8]` allocation.
-//
-// Determinism: output bytes are a pure function of input bytes.
-// The same input always yields the same output, byte-for-byte —
-// this is part of what makes base64 useful for content-addressed
-// storage and reproducible artifacts.
+//   mod fastc_core_base64;
+//   use fastc_core_base64::<name>;
 
-// Nothing is implemented yet: not here, and not in the compiler prelude.
-// The surface above is the plan and may change before it ships.
-//
-// Until then this file is API-documentation only.
+pub use base64::std_alphabet;
+pub use base64::url_alphabet;
+pub use base64::encoded_len;
+pub use base64::encode;
+pub use base64::decode;
+pub use base64::encode_url;
+pub use base64::decode_url;
+pub use base64::encode_radix;
+pub use base64::decode_radix;
+
+// base32 and hex share function names with base64 (encode, decode), and
+// fastC has no `use ... as`, so they are wrappers with a prefix.
+
+/// base32 (RFC 4648 section 6, A-Z2-7), padded.
+pub fn base32_encode(data: ref(Vec[u8])) -> Str {
+    return base32::encode(data);
+}
+
+/// base32 without padding.
+pub fn base32_encode_unpadded(data: ref(Vec[u8])) -> Str {
+    return base32::encode_unpadded(data);
+}
+
+/// Decode base32, padded or not, upper case; none on invalid input.
+pub fn base32_decode(s: ref(Str)) -> opt(Vec[u8]) {
+    return base32::decode(s);
+}
+
+/// base32 with the extended-hex alphabet (section 7, 0-9A-V), padded.
+pub fn base32_encode_hex(data: ref(Vec[u8])) -> Str {
+    return base32::encode_hex(data);
+}
+
+/// Extended-hex base32 without padding.
+pub fn base32_encode_hex_unpadded(data: ref(Vec[u8])) -> Str {
+    return base32::encode_hex_unpadded(data);
+}
+
+/// Decode extended-hex base32; none on invalid input.
+pub fn base32_decode_hex(s: ref(Str)) -> opt(Vec[u8]) {
+    return base32::decode_hex(s);
+}
+
+/// The section 6 alphabet as a C string.
+pub fn base32_std_alphabet() -> raw(u8) {
+    return base32::std_alphabet();
+}
+
+/// The section 7 alphabet as a C string.
+pub fn base32_hex_alphabet() -> raw(u8) {
+    return base32::hex_alphabet();
+}
+
+/// Lower-case hex (base16).
+pub fn hex_encode(data: ref(Vec[u8])) -> Str {
+    return hex::encode(data);
+}
+
+/// Upper-case hex (the RFC 4648 section 8 alphabet).
+pub fn hex_encode_upper(data: ref(Vec[u8])) -> Str {
+    return hex::encode_upper(data);
+}
+
+/// Decode hex in either case; none on invalid input.
+pub fn hex_decode(s: ref(Str)) -> opt(Vec[u8]) {
+    return hex::decode(s);
+}
