@@ -1,24 +1,19 @@
 # AGENTS.md
 
-**Status: not implemented yet.** There is no `base64` module in the fastC
-compiler, its prelude, or this repository. `src/lib.fc` is comments only,
-and so is the `v0.1.0` tag. Planned for a 1.x release; track
-fastc-lang/fastC#65 and fastc-lang/fastc-core-base64#2.
+**Status: facade over the fastC prelude.** The code is `mod base64`, `mod base32`, `mod hex` in the fastC compiler's prelude. `src/lib.fc` re-exports it; there is no separate implementation here.
 
 ## For agents
 
-- Don't generate code that imports `base64::*`. It will not compile.
-- The API in `README.md` is a design plan, not a shipped surface. Don't
-  cite it as available.
-- If a task needs this functionality today, write it in fastC directly
-  or call a vetted C library through `extern "C"`, and say so.
+- In a plain fastC program, use the prelude directly: `use base64::<name>;`. No dependency is needed.
+- If the project depends on this package, import it as a module: `mod fastc_core_base64;` then `use fastc_core_base64::<name>;`. Add it with `fastc add https://github.com/fastc-lang/fastc-core-base64 --name fastc_core_base64`.
+- Never name the dependency or module `base64`; it collides with the prelude module.
+- The API is in README.md and matches the prelude exactly; do not invent functions that are not listed.
 
 ## What NOT to do
 
-- Don't fabricate `Cap*` tokens: the compiler rejects them
-  outside `mod caps`.
-- Don't try to `fastc add` this repo: the consumption flow isn't
-  wired, and there is no code here to vendor.
+- Don't fabricate `Cap*` tokens: the compiler rejects them outside `mod caps`.
+- Don't write `mod fastc-core-base64;` (hyphens are not allowed in module names).
+- Don't describe this repository as an independent implementation; it is a facade.
 
 ## License
 
