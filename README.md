@@ -1,5 +1,7 @@
 # fastc-core-base64
 
+[![CI](https://github.com/fastc-lang/fastc-core-base64/actions/workflows/ci.yml/badge.svg)](https://github.com/fastc-lang/fastc-core-base64/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/fastc-lang/fastc-core-base64?sort=semver)](https://github.com/fastc-lang/fastc-core-base64/releases) [![License](https://img.shields.io/github/license/fastc-lang/fastc-core-base64)](LICENSE)
+
 > **Status: shipped in the fastC prelude; this package is a facade over it.** The implementation is `mod base64`, `mod base32`, `mod hex` in the fastC compiler's built-in prelude (since fastC 1.1), so every fastC program can already `use base64::...;` with no dependency. `src/lib.fc` re-exports that surface so the package can be added with `fastc add`, pinned by commit and sha256, and imported under its own name. It has no implementation of its own; moving the code into this repository is tracked in [fastc-lang/fastC#65](https://github.com/fastc-lang/fastC/issues/65). CI builds and runs the example against the latest fastC release and against fastC main (built from source) on every push and weekly.
 >
 > *Correction (2026-12-20): up to and including the `v0.1.0` tag, `src/lib.fc` in this repository was comments only, and an earlier README described the package as not implemented or as shipping from this repository. 0.2.0 is the first version with code.*
@@ -109,6 +111,13 @@ fn main() -> i32 {
 ## CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) fails if `src/lib.fc` has no code or no public items, installs fastC (the latest release, cosign-verified as in the fastC install docs, and in a second job fastC main built from source), type-checks and format-checks `src/lib.fc`, then creates a project with `fastc new`, adds this repository with `fastc add` at the commit under test, and runs `examples/smoke.fc`. It runs on Linux and macOS, on every push and pull request and weekly, so a change to the prelude surface breaks this build on fastC main before it ships in a release.
+
+## Releasing
+
+1. In [CHANGELOG.md](CHANGELOG.md), move the `[Unreleased]` entries under a new `## [X.Y.Z] - YYYY-MM-DD` heading, and set `version` in `fastc.toml` to `X.Y.Z`.
+2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+
+The [release workflow](.github/workflows/release.yml) then creates the GitHub Release with that changelog section as its notes. It fails if CHANGELOG.md has no section for the tag.
 
 ## License
 
